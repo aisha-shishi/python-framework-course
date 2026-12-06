@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Message</title>
+</head>
+
+<body>
+
+    <h1>Edit Message</h1>
+
+    <form method="POST">
+
+        <label>Name:</label>
+        <input type="text" name="name" value="{{ message[1] }}">
+
+        <br><br>
+
+        <label>Email:</label>
+        <input type="email" name="email" value="{{ message[2] }}">
+
+        <br><br>
+
+        <label>Message:</label>
+        <textarea name="message">{{ message[3] }}</textarea>
+
+        <br><br>
+
+        <button type="submit">Update Message</button>
+
+    </form>
+
+</body>
+</html>
