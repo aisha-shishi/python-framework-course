@@ -1,8 +1,9 @@
-from flask import Flask , render_template , request, redirect, url_for
+from flask import Flask , render_template , request, redirect, url_for,session
 import sqlite3
 import os 
 
 app = Flask(__name__)
+app.secret_key = 'your-secret-key'
 DATABASE = os.path.join(app.root_path, 'messages.db')
 def init_db():
 
@@ -53,6 +54,8 @@ def contact ():
 
 @app.route('/edit/<int:message_id>', methods=['GET', 'POST'])
 def edit_message(message_id):
+    if not session.get('admin'):
+        return redirect(url_for('login'))
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
 
@@ -82,6 +85,8 @@ def edit_message(message_id):
     return render_template('edit_message.html', message=saved_message)
 @app.route('/delete/<int:message_id>', methods=['POST'])
 def delete_message(message_id):
+    if not session.get('admin'):
+        return redirect(url_for('login'))
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
 
@@ -94,8 +99,25 @@ def delete_message(message_id):
     conn.close()
 
     return redirect(url_for('messages'))
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+
+        if username == 'admin' and password == '1234':
+            session['admin'] = True
+            return redirect(url_for('messages'))
+
+        else:
+            return 'Invalid username or password'
+
+    return render_template('login.html')
 @app.route('/messages')
 def messages():
+
+    if not session.get('admin'):
+        return redirect(url_for('login'))
     conn = sqlite3.connect(DATABASE)
 
     saved_messages = conn.execute(
@@ -108,6 +130,10 @@ def messages():
         'messages.html',
         messages=saved_messages
     )
+@app.route('/logout')
+def logout():
+    session.pop('admin', None)
+    return redirect(url_for('login'))
 if __name__ == "__main__":
     
     app.run(debug=True)
